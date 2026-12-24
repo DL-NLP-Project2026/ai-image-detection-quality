@@ -2,7 +2,7 @@
 
 Code for a controlled comparison of a basic CNN, ResNet-18, DeiT-small, ConvNeXt-Tiny and Swin-Tiny on CIFAKE (real CIFAR-10 images against Stable Diffusion 1.4 images, 32×32 pixels). The models are tested under 14 fixed image-quality conditions (JPEG, blur, noise, lower resolution) and, without extra training, on a small Tiny-GenImage sample.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/<USER>/<REPO>/blob/main/notebooks/final_project.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DL-NLP-Project2026/ai-image-detection-quality/blob/main/notebooks/final_project.ipynb)
 
 ## Main questions
 1. How much does detection get worse when images are compressed, blurred, noisy or small?
