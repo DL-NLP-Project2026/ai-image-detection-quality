@@ -1,0 +1,10 @@
+# data, model weights and run folders are not part of the repository
+data/
+*.npz
+*.pt
+*.pth
+results_*/
+external/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
