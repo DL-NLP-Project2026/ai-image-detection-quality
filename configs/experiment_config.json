@@ -1,0 +1,32 @@
+{
+  "task": "Binary detection of AI-generated images (real vs Stable Diffusion 1.4) under image-quality changes",
+  "data": {
+    "source": "CIFAKE (32x32 RGB images; 60,000 real CIFAR-10 images and 60,000 Stable Diffusion 1.4 images)",
+    "after_deduplication": {"train": 20000, "validation_source": "see exp_utils.load_val", "test": 19168, "test_balanced": true},
+    "shared_validation_set": "clean validation images plus their four medium degradations (clean, jpeg_q50, blur_s1.0, noise_s0.03, res_16), 2,000 images each = 10,000",
+    "split_seed": "stored in data/splits.npz (created by notebook 01)"
+  },
+  "test_conditions": ["clean", "jpeg_q90", "jpeg_q70", "jpeg_q50", "jpeg_q30", "blur_s0.5", "blur_s1.0", "blur_s1.5", "noise_s0.01", "noise_s0.03", "noise_s0.05", "res_24", "res_16", "res_8"],
+  "degradation_parameters": {
+    "jpeg_quality": [90, 70, 50, 30], "gaussian_blur_sigma": [0.5, 1.0, 1.5], "gaussian_noise_sigma_on_0_to_1_scale": [0.01, 0.03, 0.05],
+    "resolution_bicubic_down_and_up_to": [24, 16, 8], "mixed_training": "each training image is degraded with probability 0.5 (one random type and level per image)"
+  },
+  "training": {
+    "epochs": 10, "optimizer": "AdamW", "weight_decay": 0.01, "effective_batch_size": 128, "micro_batch_large_models": {"convnext_tiny": 64, "swin_tiny": 64},
+    "schedule": "cosine with 5% linear warm-up", "gradient_clipping": 1.0, "mixed_precision": "fp16 autocast", "loss": "binary cross-entropy with logits",
+    "model_selection": "epoch with the best AUROC on the shared validation set", "decision_threshold": 0.5, "seeds": [0, 1, 2],
+    "learning_rate_rule": "chosen on seed 0 by shared-validation AUROC, then used for seeds 1 and 2"
+  },
+  "models": {
+    "cnn": {"input": "32x32", "pretrained": false, "lr_grid": [0.001, 0.0003, 0.0001]},
+    "resnet18": {"timm": "resnet18", "input": "224x224 (bilinear enlargement)", "pretrained": "ImageNet", "lr": "reused from the 112x112 arm of the input-size ablation"},
+    "deit_small": {"timm": "deit_small_patch16_224", "input": "224x224", "pretrained": "ImageNet", "lr": "reused from the 112x112 arm"},
+    "convnext_tiny": {"timm": "convnext_tiny.fb_in1k", "input": "224x224", "pretrained": "ImageNet-1k", "lr_grid": [0.0003, 0.0001]},
+    "swin_tiny": {"timm": "swin_tiny_patch4_window7_224.ms_in1k", "input": "224x224", "pretrained": "ImageNet-1k", "lr_grid": [0.0003, 0.0001]},
+    "efficientnet_b0": {"timm": "efficientnet_b0.ra_in1k", "input": "224x224", "pretrained": "ImageNet-1k", "lr_grid": [0.001, 0.0003]},
+    "resnet18_112 / deit_small_112": {"input": "112x112", "role": "controlled input-size ablation", "lr_grid": [0.001, 0.0003, 0.0001]},
+    "resnet18_scratch / deit_small_scratch": {"input": "224x224", "pretrained": false, "training": "clean only, seed 0", "lr_grid": [0.001, 0.0003]}
+  },
+  "external_evaluation": {"dataset": "Tiny-GenImage validation split (sample: 2,000 real and 1,995 generated images)", "sampling_seed": 42, "notebooks": ["03_external_evaluation_112", "08_external_evaluation_224"]},
+  "environment": "Google Colab, Tesla T4 GPU; versions in requirements.txt"
+}

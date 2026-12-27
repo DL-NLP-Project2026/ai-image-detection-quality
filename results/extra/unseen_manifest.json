@@ -1,0 +1,1 @@
+{"n_images": 8000, "subset_seed": 7, "test_indices": [4, 5, 11, 14, 19, 21, 22, 23, 24, 26, 29, 30, 31, 38, 39, 43, 44, 45, 46, 50], "conditions": ["motion_blur_k5", "motion_blur_k9", "webp_q30", "webp_q10", "jpeg_double", "blur1.0+jpeg50", "noise0.03+res16", "res16_nearest", "res16_bilinear"]}
